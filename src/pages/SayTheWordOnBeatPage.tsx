@@ -191,6 +191,8 @@ export function SayTheWordOnBeatPage() {
             <CircleBeatVisualizer
               pattern={currentPattern}
               activeIndex={activeSyllableIndex}
+              progress={cardProgress}
+              isActive={isAutoRunning && autoPhase === "card"}
             />
             <WordNoteSketch pattern={currentPattern} />
           </div>

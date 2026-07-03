@@ -741,23 +741,42 @@ input[type="range"] {
   stroke-width: 2;
 }
 
-.circleBeat path,
-.circleBeat circle:not(.circleOutline):not(.circleRim) {
-  stroke: #ffffff;
+.circleInner {
+  fill: #ffffff;
+  stroke: #172033;
   stroke-width: 2;
+}
+
+.circleSegmentBase {
+  fill: #ffffff;
+  stroke: #172033;
+  stroke-width: 2.5;
+}
+
+.circleSegmentFill {
+  stroke: #ffffff;
+  stroke-width: 4;
+}
+
+.circleSegmentRing {
+  fill: none;
+  stroke: #ffffff;
+  stroke-width: 38;
 }
 
 .circleBeat text {
   fill: #172033;
   font-size: 17px;
   font-weight: 950;
+  paint-order: stroke;
+  stroke: #ffffff;
+  stroke-width: 4;
 }
 
-.circleBeat g.isActive path,
-.circleBeat g.isActive circle {
+.circleBeat g.isActive .circleSegmentFill {
   filter: drop-shadow(0 0 8px rgba(23, 32, 51, 0.35));
-  stroke: #172033;
-  stroke-width: 3;
+  stroke: #ffffff;
+  stroke-width: 4.5;
 }
 
 .wordNoteSketch {
