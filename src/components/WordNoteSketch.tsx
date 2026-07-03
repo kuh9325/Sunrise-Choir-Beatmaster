@@ -1,4 +1,5 @@
 import type { WordBeatPattern } from "../types";
+import { beatSegmentColors } from "../data/beatColors";
 
 type WordNoteSketchProps = {
   pattern: WordBeatPattern;
@@ -28,7 +29,7 @@ export function WordNoteSketch({ pattern }: WordNoteSketchProps) {
     >
       <line x1={32} x2={288} y1={84} y2={84} className="miniStaffLine" />
       {notePositions.map((x, index) => {
-        const isLong = pattern.divisions[index] >= 0.5;
+        const noteColor = beatSegmentColors[index % beatSegmentColors.length];
 
         return (
           <g key={`${pattern.id}-note-${index}`}>
@@ -38,7 +39,8 @@ export function WordNoteSketch({ pattern }: WordNoteSketchProps) {
               rx={9}
               ry={6}
               transform={`rotate(-18 ${x} ${y})`}
-              className={isLong ? "longNote" : "shortNote"}
+              className="coloredNote"
+              style={{ fill: noteColor }}
             />
             <line
               x1={x + 8}

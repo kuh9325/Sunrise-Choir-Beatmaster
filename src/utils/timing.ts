@@ -2,8 +2,9 @@ export const BPM_MIN = 40;
 export const BPM_MAX = 220;
 export const GAP_MIN = 0;
 export const GAP_MAX = 8;
-export const SPEED_MIN = 0.5;
+export const SPEED_MIN = 0.25;
 export const SPEED_MAX = 2;
+export const DEFAULT_SPEED_SCALE = 0.5;
 
 export function clampNumber(value: number, min: number, max: number) {
   return Math.min(max, Math.max(min, value));

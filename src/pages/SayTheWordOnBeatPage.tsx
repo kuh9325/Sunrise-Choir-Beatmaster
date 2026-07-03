@@ -10,6 +10,7 @@ import { WordNoteSketch } from "../components/WordNoteSketch";
 import { wordBeatPatterns } from "../data/wordBeatPatterns";
 import { useMetronome } from "../hooks/useMetronome";
 import {
+  DEFAULT_SPEED_SCALE,
   GAP_MAX,
   GAP_MIN,
   SPEED_MAX,
@@ -23,12 +24,17 @@ import {
 } from "../utils/timing";
 
 type AutoPhase = "card" | "gap";
+const CARD_BEATS = 4;
+
+function formatSpeedScale(value: number) {
+  return `${Number(value.toFixed(2))}x`;
+}
 
 export function SayTheWordOnBeatPage() {
   const [bpm, setBpm] = useState(100);
   const [cardIndex, setCardIndex] = useState(0);
   const [gapBeats, setGapBeats] = useState(1);
-  const [speedScale, setSpeedScale] = useState(1);
+  const [speedScale, setSpeedScale] = useState(DEFAULT_SPEED_SCALE);
   const [isAutoRunning, setIsAutoRunning] = useState(false);
   const [autoPhase, setAutoPhase] = useState<AutoPhase>("card");
   const [cardProgress, setCardProgress] = useState(0);
@@ -94,7 +100,8 @@ export function SayTheWordOnBeatPage() {
 
     const updateAutoFlow = (now: number) => {
       const baseBeat = millisecondsPerBeat(bpm);
-      const cardDuration = baseBeat / speedScale;
+      const cardDuration = (baseBeat * CARD_BEATS) / speedScale;
+      const syllableCycleDuration = baseBeat / speedScale;
       const gapDuration = (gapBeats * baseBeat) / speedScale;
       const elapsed = now - phaseStartRef.current;
 
@@ -112,7 +119,9 @@ export function SayTheWordOnBeatPage() {
             setCardProgress(0);
           }
         } else {
-          setCardProgress(elapsed / cardDuration);
+          setCardProgress(
+            (elapsed % syllableCycleDuration) / syllableCycleDuration,
+          );
           setGapProgress(0);
         }
       } else if (elapsed >= gapDuration) {
@@ -275,15 +284,15 @@ export function SayTheWordOnBeatPage() {
           >
             <div className="controlHeader">
               <h3>전체 진행 속도</h3>
-              <strong>{speedScale.toFixed(1)}x</strong>
+              <strong>{formatSpeedScale(speedScale)}</strong>
             </div>
             <label className="sliderLabel">
-              <span>0.5x 느리게 · 1.0x 기본 · 2.0x 빠르게</span>
+              <span>0.25x 아주 느리게 · 0.5x 기본 · 1.0x 보통 · 2.0x 빠르게</span>
               <input
                 type="range"
                 min={SPEED_MIN}
                 max={SPEED_MAX}
-                step={0.1}
+                step={0.05}
                 value={speedScale}
                 onChange={(event) =>
                   handleSpeedChange(Number(event.target.value))
