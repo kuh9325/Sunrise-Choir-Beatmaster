@@ -15,7 +15,7 @@ export default function App() {
           <LionMascot label="사자왕 리듬 연습장 캐릭터" />
           <div>
             <p className="eyebrow">개인용 박자 학습 도구</p>
-            <strong>사자왕 리듬 연습장</strong>
+            <strong>Sunrise Choir Beatmaster</strong>
           </div>
         </div>
         <PageNav activePage={activePage} onChange={setActivePage} />

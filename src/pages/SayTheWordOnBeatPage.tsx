@@ -3,6 +3,7 @@ import { BpmControl } from "../components/BpmControl";
 import { CircleBeatVisualizer } from "../components/CircleBeatVisualizer";
 import { LionMascot } from "../components/LionMascot";
 import { MetronomeControls } from "../components/MetronomeControls";
+import { PatternImage } from "../components/PatternImage";
 import { SyllableTimeline } from "../components/SyllableTimeline";
 import { TempoButtons } from "../components/TempoButtons";
 import { WordNoteSketch } from "../components/WordNoteSketch";
@@ -35,6 +36,7 @@ export function SayTheWordOnBeatPage() {
   const phaseRef = useRef<AutoPhase>("card");
   const phaseStartRef = useRef(0);
   const metronome = useMetronome({ bpm });
+  const { start: startMetronome, stop: stopMetronome } = metronome;
   const currentPattern = wordBeatPatterns[cardIndex];
 
   const resetCardPhase = useCallback(() => {
@@ -65,15 +67,15 @@ export function SayTheWordOnBeatPage() {
   const toggleAuto = useCallback(async () => {
     if (isAutoRunning) {
       setIsAutoRunning(false);
-      metronome.stop();
+      stopMetronome();
       resetCardPhase();
       return;
     }
 
-    await metronome.start();
+    await startMetronome();
     resetCardPhase();
     setIsAutoRunning(true);
-  }, [isAutoRunning, metronome, resetCardPhase]);
+  }, [isAutoRunning, resetCardPhase, startMetronome, stopMetronome]);
 
   const handleGapChange = (value: number) => {
     setGapBeats(clampNumber(value, GAP_MIN, GAP_MAX));
@@ -146,14 +148,14 @@ export function SayTheWordOnBeatPage() {
     <article className="pageLayout wordPage">
       <header className="pageHeader">
         <div>
-          <p className="eyebrow">Page 2</p>
-          <h1>Say the Word on Beat</h1>
-          <p>클릭음에 맞춰 카드의 단어를 말하며 박자를 익혀보세요.</p>
+          <p className="eyebrow">A1 · Page 2</p>
+          <h1>박자 튜토리얼</h1>
+          <p>클릭음에 맞춰 아이스크림 이름을 말하며 박자를 익혀보세요.</p>
         </div>
-        <LionMascot label="단어 박자를 응원하는 사자왕 캐릭터" tone="mint" />
+        <LionMascot label="박자 튜토리얼을 응원하는 사자왕 캐릭터" tone="mint" />
       </header>
 
-      <section className="wordPracticeArea" aria-label="현재 단어 카드">
+      <section className="wordPracticeArea" aria-label="현재 튜토리얼 카드">
         <div className={autoPhase === "gap" ? "wordCard isResting" : "wordCard"}>
           <div className="cardTopline">
             <span>
@@ -161,12 +163,20 @@ export function SayTheWordOnBeatPage() {
             </span>
             <strong>{autoPhase === "gap" ? "쉬기" : "말하기"}</strong>
           </div>
-          <h2>{autoPhase === "gap" ? "준비" : currentPattern.label}</h2>
-          <p className="syllableLine">
-            음절: {currentPattern.syllables.join(" - ")}
-          </p>
-          <p className="structureLine">구조: {structure}</p>
-          <p className="descriptionLine">{currentPattern.description}</p>
+          <div className="wordCardIntro">
+            <PatternImage
+              src={currentPattern.imageSrc}
+              alt={`${currentPattern.label} 아이스크림 이미지`}
+            />
+            <div>
+              <h2>{autoPhase === "gap" ? "준비" : currentPattern.label}</h2>
+              <p className="syllableLine">
+                음절: {currentPattern.syllables.join(" - ")}
+              </p>
+              <p className="structureLine">구조: {structure}</p>
+              <p className="descriptionLine">{currentPattern.description}</p>
+            </div>
+          </div>
 
           <div className="visualPair">
             <CircleBeatVisualizer
@@ -194,7 +204,7 @@ export function SayTheWordOnBeatPage() {
         </div>
       </section>
 
-      <section className="practiceControls" aria-label="단어 박자 조작">
+      <section className="practiceControls" aria-label="박자 튜토리얼 조작">
         <div className="transportControls">
           <button type="button" onClick={goPrevious}>
             이전 카드

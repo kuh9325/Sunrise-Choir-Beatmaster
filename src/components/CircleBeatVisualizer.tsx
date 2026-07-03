@@ -19,7 +19,7 @@ function polarToCartesian(
   radius: number,
   angleInDegrees: number,
 ) {
-  const angleInRadians = ((angleInDegrees - 90) * Math.PI) / 180;
+  const angleInRadians = (angleInDegrees * Math.PI) / 180;
 
   return {
     x: centerX + radius * Math.cos(angleInRadians),
@@ -34,9 +34,9 @@ function describeSector(
   startAngle: number,
   endAngle: number,
 ) {
-  const start = polarToCartesian(centerX, centerY, radius, endAngle);
-  const end = polarToCartesian(centerX, centerY, radius, startAngle);
-  const largeArcFlag = endAngle - startAngle <= 180 ? 0 : 1;
+  const start = polarToCartesian(centerX, centerY, radius, startAngle);
+  const end = polarToCartesian(centerX, centerY, radius, endAngle);
+  const largeArcFlag = Math.abs(endAngle - startAngle) <= 180 ? 0 : 1;
 
   return [
     `M ${centerX} ${centerY}`,
@@ -63,9 +63,9 @@ export function CircleBeatVisualizer({
     >
       <circle cx={center} cy={center} r={radius + 7} className="circleRim" />
       {pattern.divisions.map((division, index) => {
-        const startAngle = cursor * 360;
-        const endAngle = (cursor + division) * 360;
-        const midAngle = startAngle + (endAngle - startAngle) / 2;
+        const startAngle = 180 - cursor * 360;
+        const endAngle = 180 - (cursor + division) * 360;
+        const midAngle = startAngle - (division * 360) / 2;
         const labelPosition = polarToCartesian(center, center, 43, midAngle);
         const isFullCircle = pattern.divisions.length === 1;
         const fill = segmentColors[index % segmentColors.length];

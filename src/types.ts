@@ -7,6 +7,14 @@ export type DualBeatPattern = {
   right: RhythmNumber;
 };
 
+export type DualBeatLevelId = "level1" | "level2" | "level3";
+
+export type DualBeatLevel = {
+  id: DualBeatLevelId;
+  label: string;
+  patterns: DualBeatPattern[];
+};
+
 export type RhythmDefinition = {
   number: RhythmNumber;
   label: string;
@@ -19,6 +27,7 @@ export type WordBeatPattern = {
   syllables: string[];
   divisions: number[];
   description: string;
+  imageSrc?: string;
 };
 
 export type TempoMarking = {

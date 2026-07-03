@@ -20,7 +20,7 @@ export function PageNav({ activePage, onChange }: PageNavProps) {
         className={activePage === "word" ? "isActive" : ""}
         onClick={() => onChange("word")}
       >
-        Say the Word on Beat
+        박자 튜토리얼
       </button>
     </nav>
   );
