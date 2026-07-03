@@ -526,6 +526,52 @@ input[type="range"] {
   font-size: 1.08rem;
 }
 
+.modeControl {
+  grid-column: 1 / -1;
+}
+
+.modeButtons {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.modeButtons button {
+  display: grid;
+  min-height: 66px;
+  justify-items: start;
+  padding: 10px 12px;
+  text-align: left;
+}
+
+.modeButtons button strong {
+  font-size: 0.98rem;
+}
+
+.modeButtons button span {
+  color: var(--muted);
+  font-size: 0.82rem;
+  font-weight: 800;
+}
+
+.modeButtons .isSelected {
+  border-color: #172033;
+  background: #172033;
+  color: #ffffff;
+}
+
+.modeButtons .isSelected span {
+  color: rgba(255, 255, 255, 0.78);
+}
+
+.controlHint {
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.86rem;
+  font-weight: 800;
+  line-height: 1.45;
+}
+
 .bpmInputs {
   display: grid;
   grid-template-columns: minmax(92px, 120px) minmax(0, 1fr);
@@ -548,6 +594,11 @@ input[type="range"] {
   color: var(--muted);
   font-size: 0.78rem;
   font-weight: 800;
+}
+
+input:disabled {
+  cursor: not-allowed;
+  opacity: 0.58;
 }
 
 .tempoGrid {
@@ -1112,6 +1163,10 @@ input[type="range"] {
   }
 
   .tempoGrid {
+    grid-template-columns: 1fr;
+  }
+
+  .modeButtons {
     grid-template-columns: 1fr;
   }
 

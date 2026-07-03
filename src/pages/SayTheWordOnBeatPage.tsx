@@ -24,7 +24,28 @@ import {
 } from "../utils/timing";
 
 type AutoPhase = "card" | "gap";
-const CARD_BEATS = 4;
+type TutorialMode = "practice" | "game";
+
+const DEFAULT_TUTORIAL_MODE: TutorialMode = "practice";
+const PRACTICE_CARD_BEATS = 4;
+const GAME_CARD_BEATS = 1;
+
+const tutorialModes: Array<{
+  id: TutorialMode;
+  label: string;
+  description: string;
+}> = [
+  {
+    id: "practice",
+    label: "연습 모드",
+    description: "카드 1장 = 4박",
+  },
+  {
+    id: "game",
+    label: "게임 모드",
+    description: "카드 1장 = 1박",
+  },
+];
 
 function formatSpeedScale(value: number) {
   return `${Number(value.toFixed(2))}x`;
@@ -35,6 +56,9 @@ export function SayTheWordOnBeatPage() {
   const [cardIndex, setCardIndex] = useState(0);
   const [gapBeats, setGapBeats] = useState(1);
   const [speedScale, setSpeedScale] = useState(DEFAULT_SPEED_SCALE);
+  const [tutorialMode, setTutorialMode] = useState<TutorialMode>(
+    DEFAULT_TUTORIAL_MODE,
+  );
   const [isAutoRunning, setIsAutoRunning] = useState(false);
   const [autoPhase, setAutoPhase] = useState<AutoPhase>("card");
   const [cardProgress, setCardProgress] = useState(0);
@@ -44,6 +68,10 @@ export function SayTheWordOnBeatPage() {
   const metronome = useMetronome({ bpm });
   const { start: startMetronome, stop: stopMetronome } = metronome;
   const currentPattern = wordBeatPatterns[cardIndex];
+  const isGameMode = tutorialMode === "game";
+  const cardDurationBeats = isGameMode ? GAME_CARD_BEATS : PRACTICE_CARD_BEATS;
+  const effectiveGapBeats = isGameMode ? 0 : gapBeats;
+  const effectiveSpeedScale = isGameMode ? 1 : speedScale;
 
   const resetCardPhase = useCallback(() => {
     phaseRef.current = "card";
@@ -91,6 +119,11 @@ export function SayTheWordOnBeatPage() {
     setSpeedScale(clampNumber(value, SPEED_MIN, SPEED_MAX));
   };
 
+  const handleTutorialModeChange = (mode: TutorialMode) => {
+    setTutorialMode(mode);
+    resetCardPhase();
+  };
+
   useEffect(() => {
     if (!isAutoRunning) {
       return undefined;
@@ -100,9 +133,9 @@ export function SayTheWordOnBeatPage() {
 
     const updateAutoFlow = (now: number) => {
       const baseBeat = millisecondsPerBeat(bpm);
-      const cardDuration = (baseBeat * CARD_BEATS) / speedScale;
-      const syllableCycleDuration = baseBeat / speedScale;
-      const gapDuration = (gapBeats * baseBeat) / speedScale;
+      const cardDuration = (baseBeat * cardDurationBeats) / effectiveSpeedScale;
+      const syllableCycleDuration = baseBeat / effectiveSpeedScale;
+      const gapDuration = (effectiveGapBeats * baseBeat) / effectiveSpeedScale;
       const elapsed = now - phaseStartRef.current;
 
       if (phaseRef.current === "card") {
@@ -143,7 +176,13 @@ export function SayTheWordOnBeatPage() {
     return () => {
       window.cancelAnimationFrame(animationFrameId);
     };
-  }, [bpm, gapBeats, isAutoRunning, speedScale]);
+  }, [
+    bpm,
+    cardDurationBeats,
+    effectiveGapBeats,
+    effectiveSpeedScale,
+    isAutoRunning,
+  ]);
 
   const structure = currentPattern.divisions
     .map(getDivisionStructureLabel)
@@ -157,7 +196,7 @@ export function SayTheWordOnBeatPage() {
     <article className="pageLayout wordPage">
       <header className="pageHeader">
         <div>
-          <p className="eyebrow">A1M1 · Page 2</p>
+          <p className="eyebrow">A1M2 · Page 2</p>
           <h1>박자 튜토리얼</h1>
           <p>클릭음에 맞춰 아이스크림 이름을 말하며 박자를 익혀보세요.</p>
         </div>
@@ -168,9 +207,12 @@ export function SayTheWordOnBeatPage() {
         <div className={autoPhase === "gap" ? "wordCard isResting" : "wordCard"}>
           <div className="cardTopline">
             <span>
-              카드 {cardIndex + 1} / {wordBeatPatterns.length}
+              카드 {cardIndex + 1} / {wordBeatPatterns.length} ·{" "}
+              {isGameMode ? "게임 모드" : "연습 모드"}
             </span>
-            <strong>{autoPhase === "gap" ? "쉬기" : "말하기"}</strong>
+            <strong>
+              {autoPhase === "gap" ? "쉬기" : formatBeatValue(cardDurationBeats)}
+            </strong>
           </div>
           <div className="wordCardIntro">
             <PatternImage
@@ -206,7 +248,7 @@ export function SayTheWordOnBeatPage() {
           {autoPhase === "gap" ? (
             <div className="restOverlay" aria-label="카드 간 갭">
               <strong>쉬기</strong>
-              <span>{formatBeatValue(gapBeats)} 준비</span>
+              <span>{formatBeatValue(effectiveGapBeats)} 준비</span>
               <div>
                 <span style={{ transform: `scaleX(${gapProgress})` }} />
               </div>
@@ -232,6 +274,38 @@ export function SayTheWordOnBeatPage() {
         </div>
 
         <div className="controlGrid">
+          <section
+            className="controlBlock modeControl"
+            aria-label="튜토리얼 모드"
+          >
+            <div className="controlHeader">
+              <h3>튜토리얼 모드</h3>
+              <strong>{formatBeatValue(cardDurationBeats)}</strong>
+            </div>
+            <div
+              className="modeButtons"
+              role="group"
+              aria-label="튜토리얼 모드 선택"
+            >
+              {tutorialModes.map((mode) => (
+                <button
+                  key={mode.id}
+                  type="button"
+                  className={tutorialMode === mode.id ? "isSelected" : ""}
+                  aria-pressed={tutorialMode === mode.id}
+                  onClick={() => handleTutorialModeChange(mode.id)}
+                >
+                  <strong>{mode.label}</strong>
+                  <span>{mode.description}</span>
+                </button>
+              ))}
+            </div>
+            <p className="controlHint">
+              연습 모드에서는 카드 하나를 4박 동안 반복하며 익힙니다. 게임
+              모드에서는 클릭음 한 번마다 카드가 바뀝니다.
+            </p>
+          </section>
+
           <BpmControl bpm={bpm} onChange={setBpm} />
           <TempoButtons bpm={bpm} onSelect={setBpm} />
           <MetronomeControls
@@ -252,7 +326,7 @@ export function SayTheWordOnBeatPage() {
           <section className="controlBlock gapControl" aria-label="카드 간 갭">
             <div className="controlHeader">
               <h3>카드 간 갭</h3>
-              <strong>{formatBeatValue(gapBeats)}</strong>
+              <strong>{formatBeatValue(effectiveGapBeats)}</strong>
             </div>
             <div className="bpmInputs">
               <label>
@@ -262,8 +336,11 @@ export function SayTheWordOnBeatPage() {
                   min={GAP_MIN}
                   max={GAP_MAX}
                   step={1}
-                  value={gapBeats}
-                  onChange={(event) => handleGapChange(Number(event.target.value))}
+                  value={effectiveGapBeats}
+                  disabled={isGameMode}
+                  onChange={(event) =>
+                    handleGapChange(Number(event.target.value))
+                  }
                 />
               </label>
               <label className="sliderLabel">
@@ -273,11 +350,20 @@ export function SayTheWordOnBeatPage() {
                   min={GAP_MIN}
                   max={GAP_MAX}
                   step={1}
-                  value={gapBeats}
-                  onChange={(event) => handleGapChange(Number(event.target.value))}
+                  value={effectiveGapBeats}
+                  disabled={isGameMode}
+                  onChange={(event) =>
+                    handleGapChange(Number(event.target.value))
+                  }
                 />
               </label>
             </div>
+            {isGameMode ? (
+              <p className="controlHint">
+                게임 모드에서는 클릭음 1번 = 카드 1장 원칙을 위해 카드 간
+                갭이 적용되지 않습니다.
+              </p>
+            ) : null}
           </section>
 
           <section
@@ -289,7 +375,9 @@ export function SayTheWordOnBeatPage() {
               <strong>{formatSpeedScale(speedScale)}</strong>
             </div>
             <label className="sliderLabel">
-              <span>0.25x 아주 느리게 · 0.5x 기본 · 1.0x 보통 · 2.0x 빠르게</span>
+              <span>
+                0.25x 아주 느리게 · 0.5x 기본 · 1.0x 보통 · 2.0x 빠르게
+              </span>
               <input
                 type="range"
                 min={SPEED_MIN}
@@ -301,6 +389,11 @@ export function SayTheWordOnBeatPage() {
                 }
               />
             </label>
+            {isGameMode ? (
+              <p className="controlHint">
+                게임 모드의 카드 전환은 BPM 클릭에 맞춰 1박으로 고정됩니다.
+              </p>
+            ) : null}
           </section>
         </div>
       </section>
