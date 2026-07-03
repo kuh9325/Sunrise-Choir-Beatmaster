@@ -148,7 +148,7 @@ export function SayTheWordOnBeatPage() {
     <article className="pageLayout wordPage">
       <header className="pageHeader">
         <div>
-          <p className="eyebrow">A1 · Page 2</p>
+          <p className="eyebrow">A1M1 · Page 2</p>
           <h1>박자 튜토리얼</h1>
           <p>클릭음에 맞춰 아이스크림 이름을 말하며 박자를 익혀보세요.</p>
         </div>

@@ -23,6 +23,7 @@ export function DualBeatChallengePage() {
   const [patternIndex, setPatternIndex] = useState(0);
   const [enabledLevels, setEnabledLevels] = useState(defaultEnabledLevels);
   const [isAutoRunning, setIsAutoRunning] = useState(false);
+  const [measureBeat, setMeasureBeat] = useState(1);
   const autoAnchorRef = useRef(0);
   const metronome = useMetronome({ bpm });
   const { start: startMetronome, stop: stopMetronome } = metronome;
@@ -46,13 +47,25 @@ export function DualBeatChallengePage() {
   const hasActiveLevels = activeSequence.length > 0;
   const currentEntry = hasActiveLevels ? activeSequence[patternIndex] : null;
   const currentPattern = currentEntry?.pattern ?? { left: 1, right: 1 };
+  const currentMeasureBeat = isAutoRunning ? measureBeat : 1;
 
   const toggleLevel = useCallback((levelId: DualBeatLevelId) => {
     setEnabledLevels((current) => ({
       ...current,
       [levelId]: !current[levelId],
     }));
-  }, []);
+    if (isAutoRunning) {
+      autoAnchorRef.current = performance.now();
+      setMeasureBeat(1);
+    }
+  }, [isAutoRunning]);
+
+  const resetMeasureTimer = useCallback(() => {
+    if (isAutoRunning) {
+      autoAnchorRef.current = performance.now();
+      setMeasureBeat(1);
+    }
+  }, [isAutoRunning]);
 
   const goPrevious = useCallback(() => {
     if (!hasActiveLevels) {
@@ -62,7 +75,8 @@ export function DualBeatChallengePage() {
     setPatternIndex((current) =>
       current === 0 ? activeSequence.length - 1 : current - 1,
     );
-  }, [activeSequence.length, hasActiveLevels]);
+    resetMeasureTimer();
+  }, [activeSequence.length, hasActiveLevels, resetMeasureTimer]);
 
   const goNext = useCallback(() => {
     if (!hasActiveLevels) {
@@ -70,7 +84,8 @@ export function DualBeatChallengePage() {
     }
 
     setPatternIndex((current) => (current + 1) % activeSequence.length);
-  }, [activeSequence.length, hasActiveLevels]);
+    resetMeasureTimer();
+  }, [activeSequence.length, hasActiveLevels, resetMeasureTimer]);
 
   const goRandom = useCallback(() => {
     if (!hasActiveLevels) {
@@ -78,11 +93,13 @@ export function DualBeatChallengePage() {
     }
 
     setPatternIndex((current) => randomIndex(activeSequence.length, current));
-  }, [activeSequence.length, hasActiveLevels]);
+    resetMeasureTimer();
+  }, [activeSequence.length, hasActiveLevels, resetMeasureTimer]);
 
   const toggleAuto = useCallback(async () => {
     if (isAutoRunning) {
       setIsAutoRunning(false);
+      setMeasureBeat(1);
       stopMetronome();
       return;
     }
@@ -93,6 +110,7 @@ export function DualBeatChallengePage() {
 
     await startMetronome();
     autoAnchorRef.current = performance.now();
+    setMeasureBeat(1);
     setIsAutoRunning(true);
   }, [hasActiveLevels, isAutoRunning, startMetronome, stopMetronome]);
 
@@ -101,6 +119,7 @@ export function DualBeatChallengePage() {
       setPatternIndex(0);
       if (isAutoRunning) {
         setIsAutoRunning(false);
+        setMeasureBeat(1);
         stopMetronome();
       }
       return;
@@ -119,12 +138,20 @@ export function DualBeatChallengePage() {
     let animationFrameId = 0;
 
     const advanceByBpm = (now: number) => {
-      const interval = millisecondsPerBeat(bpm);
+      const interval = millisecondsPerBeat(bpm) * 4;
       const elapsed = now - autoAnchorRef.current;
+      const beatLength = millisecondsPerBeat(bpm);
+      const nextMeasureBeat = Math.min(
+        4,
+        Math.floor((elapsed % interval) / beatLength) + 1,
+      );
+
+      setMeasureBeat(nextMeasureBeat);
 
       if (elapsed >= interval) {
         const steps = Math.floor(elapsed / interval);
         autoAnchorRef.current += steps * interval;
+        setMeasureBeat(1);
         setPatternIndex((current) => (current + steps) % activeSequence.length);
       }
 
@@ -142,7 +169,7 @@ export function DualBeatChallengePage() {
     <article className="pageLayout dualPage">
       <header className="pageHeader">
         <div>
-          <p className="eyebrow">A1 · Page 1</p>
+          <p className="eyebrow">A1M1 · Page 1</p>
           <h1>양손 박자 챌린지</h1>
           <p>
             왼쪽 지시는 낮은음자리표, 오른쪽 지시는 높은음자리표입니다.
@@ -171,6 +198,7 @@ export function DualBeatChallengePage() {
         <span>
           오른쪽 {currentPattern.right}: {rhythmMap[currentPattern.right].label}
         </span>
+        <span>현재 마디: {currentMeasureBeat} / 4</span>
       </section>
 
       <section className="dualPracticeBoard" aria-label="양손 지시와 악보">
