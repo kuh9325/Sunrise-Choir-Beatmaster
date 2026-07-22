@@ -1,3 +1,4 @@
+import { useEffect, useState } from "react";
 import { BPM_MAX, BPM_MIN, clampBpm } from "../utils/timing";
 
 type BpmControlProps = {
@@ -6,14 +7,44 @@ type BpmControlProps = {
 };
 
 export function BpmControl({ bpm, onChange }: BpmControlProps) {
-  const handleNumberChange = (value: string) => {
-    const numericValue = Number(value);
+  const [draftBpm, setDraftBpm] = useState(String(bpm));
 
-    if (!Number.isFinite(numericValue)) {
+  useEffect(() => {
+    setDraftBpm(String(bpm));
+  }, [bpm]);
+
+  const handleNumberChange = (value: string) => {
+    setDraftBpm(value);
+
+    if (value.trim() === "") {
       return;
     }
 
-    onChange(clampBpm(numericValue));
+    const numericValue = Number(value);
+
+    if (
+      !Number.isFinite(numericValue) ||
+      numericValue < BPM_MIN ||
+      numericValue > BPM_MAX
+    ) {
+      return;
+    }
+
+    onChange(Math.round(numericValue));
+  };
+
+  const commitNumberInput = () => {
+    const numericValue = Number(draftBpm);
+    const nextBpm =
+      draftBpm.trim() === "" || !Number.isFinite(numericValue)
+        ? bpm
+        : clampBpm(numericValue);
+
+    setDraftBpm(String(nextBpm));
+
+    if (nextBpm !== bpm) {
+      onChange(nextBpm);
+    }
   };
 
   return (
@@ -29,8 +60,15 @@ export function BpmControl({ bpm, onChange }: BpmControlProps) {
             type="number"
             min={BPM_MIN}
             max={BPM_MAX}
-            value={bpm}
+            step={1}
+            value={draftBpm}
             onChange={(event) => handleNumberChange(event.target.value)}
+            onBlur={commitNumberInput}
+            onKeyDown={(event) => {
+              if (event.key === "Enter") {
+                event.currentTarget.blur();
+              }
+            }}
           />
         </label>
         <label className="sliderLabel">
